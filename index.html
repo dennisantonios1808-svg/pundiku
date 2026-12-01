@@ -368,7 +368,7 @@ const DOMAIN = [
   [/Indodax/i, "indodax.com", "I", "#1b3a6b"],
   [/Ajaib/i, "ajaib.co.id", "A", "#2c63e8"]
 ];
-const EMOJI = [[/Tunai/i,"💵","var(--mint-soft)"],[/Tabungan Rumah/i,"🏠","var(--amber-soft)"],[/Merokok/i,"🚭","var(--rose-soft)"],[/Deposito/i,"🏦","var(--sky-soft)"],[/Dana Darurat/i,"🛟","var(--mint-soft)"],[/Pensiun/i,"🌴","var(--amber-soft)"]];
+const EMOJI = [[/Bersama/i,"🤝","var(--lav-soft)"],[/Tunai/i,"💵","var(--mint-soft)"],[/Tabungan Rumah/i,"🏠","var(--amber-soft)"],[/Merokok/i,"🚭","var(--rose-soft)"],[/Deposito/i,"🏦","var(--sky-soft)"],[/Dana Darurat/i,"🛟","var(--mint-soft)"],[/Pensiun/i,"🌴","var(--amber-soft)"]];
 window.pkLogo = img => { if (img.naturalWidth && img.naturalWidth <= 16) img.remove(); };
 function logo(nama, kecil){
   const cls = "logo" + (kecil ? " kecil" : "");
@@ -581,7 +581,19 @@ function saldo(){
     <div class="mini" style="margin-top:12px"><div><span>Rekening</span><b class="num">${singkat(u.rekening)}</b></div><div><span>Tabungan</span><b class="num">${singkat(u.tabungan)}</b></div><div><span>WeChat Pay</span><b class="num">${singkat(u.valas)}</b></div></div></section>
   ${nama.map(g => `<div class="grup">${esc(g)}</div>` + grup[g].map(r =>
     `<div class="kaca rk ${r.saldo < 0 ? "neg" : ""}">${logo(r.nama)}<div><b>${esc(r.nama)}</b><span>${esc(r.tipe)}</span></div><strong class="num">${rp(r.saldo)}</strong></div>`).join("")).join("")}
+  ${(() => { const tb = tabBersama(); return tb > 0 ? `<div class="grup">Tabungan Bersama</div><div class="kaca rk">${logo("Tabungan Bersama")}<div><b>Tabungan Bersama</b><span>Bagian kamu · tidak dihitung di total uang</span></div><strong class="num">${rp(tb)}</strong></div>` : ""; })()}
   <div class="kaki">Data langsung dari Google Sheets</div>`;
+}
+/* bagian kamu di tabungan bersama: pakai nilai dari Code.gs kalau ada,
+   kalau tidak dihitung dari kekayaan bersih - total aset - Bibit + utang */
+function tabBersama(){
+  const k = D.kekayaan || {};
+  const langsung = k.bersama ?? k.tabunganBersama ?? k.tabBersama;
+  if (typeof langsung === "number") return langsung;
+  const aset = (D.komposisi || []).reduce((s, a) => s + (a.nilai || 0), 0);
+  if (!aset || typeof k.bersih !== "number") return 0;
+  const v = k.bersih - aset - (k.bibit || 0) + Math.abs(k.utang || 0);
+  return v > 1000 ? Math.round(v) : 0;
 }
 
 /* ---------- Investasi ---------- */
