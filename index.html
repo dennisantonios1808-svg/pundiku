@@ -338,6 +338,7 @@ const tglPendek = s => { if (!s) return ""; const d = new Date(s + "T00:00:00");
 
 /* ---------- logo bank, aplikasi & koin ---------- */
 const DOMAIN = [
+  [/Sukuk|^ST0\d\d|^SR0\d\d|^ORI\d|SBN/i, "kemenkeu.go.id", "SBN", "#1d4e89"],
   [/Kartu Kredit BCA|^BCA|BBCA/i, "bca.co.id", "BCA", "#0060af"],
   [/^BRI|BBRI|\(BRI\)/i, "bri.co.id", "BRI", "#00529c"],
   [/Jago|JAGO/i, "jago.com", "J", "#f7a823"],
@@ -357,6 +358,9 @@ const DOMAIN = [
   [/Cardano|ADA\b/i, "cardano.org", "ADA", "#0033ad"],
   [/Polkadot|DOT\b/i, "polkadot.network", "DOT", "#e6007a"],
   [/Polygon|POL\b/i, "polygon.technology", "POL", "#8247e5"],
+  [/^VT\b/i, "vanguard.com", "VT", "#96151d"],
+  [/^SPCX/i, "spacex.com", "SX", "#111111"],
+  [/^NVDA/i, "nvidia.com", "NV", "#76b900"],
   [/^ANTM/i, "antam.com", "AN", "#c9a227"],
   [/^BMRI/i, "bankmandiri.co.id", "MDR", "#003d79"],
   [/^GOTO/i, "gotocompany.com", "GO", "#00aa13"],
