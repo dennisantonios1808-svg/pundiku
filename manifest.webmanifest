@@ -1,16 +1,29 @@
 {
   "name": "Pundiku",
   "short_name": "Pundiku",
-  "description": "Dashboard keuangan pribadi",
+  "description": "Buku kas pribadi",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f3f0fa",
-  "theme_color": "#f3f0fa",
+  "background_color": "#f7f4ee",
+  "theme_color": "#f7f4ee",
   "icons": [
-    { "src": "ikon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "ikon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "ikon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "ikon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "ikon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
