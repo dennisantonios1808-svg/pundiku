@@ -601,16 +601,24 @@ function beranda(){
 
 /* ---------- langganan (sheet "Langganan", lewat Code.gs: data.langganan) ---------- */
 const LOGO_LG = [[/claude|anthropic/i,"claude.ai","#c96442"],[/elevenlabs/i,"elevenlabs.io","#111111"],[/allianz/i,"allianz.co.id","#003781"],
-  [/apple music/i,"music.apple.com","#fa243c"],[/repliz/i,"repliz.com","#4f46e5"],[/bstation|bilibili/i,"bilibili.tv","#00a1d6"],
-  [/indosat|im3/i,"indosatooredoo.com","#e0a800"],[/telkomsel|pulsa|paket internet/i,"telkomsel.com","#e4002b"],[/netflix/i,"netflix.com","#e50914"],
+  [/apple music/i,"music.apple.com","#fa243c"],[/repliz/i,"repliz.com","#4f46e5"],[/bstation|bilibili/i,"bilibili.com","#00a1d6"],
+  [/indosat|im3/i,"indosat.com","#e0a800"],[/telkomsel|pulsa|paket internet/i,"telkomsel.com","#e4002b"],[/netflix/i,"netflix.com","#e50914"],
   [/spotify/i,"spotify.com","#1db954"],[/youtube/i,"youtube.com","#ff0000"],[/icloud/i,"icloud.com","#3693f3"],[/google/i,"google.com","#4285f4"]];
 function logoLg(x){
   let dom = x.logo || "", warna = "#5e554a";
   for (const [re, d, w] of LOGO_LG) if (re.test(x.nama)) { if (!dom) dom = d; warna = w; break; }
   const ini = esc((x.nama || "?").replace(/[^A-Za-z0-9 ]/g, " ").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "?");
-  const img = dom ? `<img alt="" loading="lazy" referrerpolicy="no-referrer" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(dom)}&sz=128" onload="pkLogo(this)" onerror="this.remove()">` : "";
+  const src = /^https?:\/\//i.test(dom) ? [dom]
+    : dom ? [`https://www.google.com/s2/favicons?domain=${encodeURIComponent(dom)}&sz=128`, `https://icons.duckduckgo.com/ip3/${encodeURIComponent(dom)}.ico`] : [];
+  const img = src.length ? `<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(src[0])}" data-alt="${esc(src.slice(1).join("|"))}" onload="pkLogoLg(this)" onerror="pkLogoLg(this,1)">` : "";
   return `<div class="logo" style="background:${warna}"><i>${ini}</i>${img}</div>`;
 }
+/* logo langganan: coba Google dulu, kalau gagal/terlalu kecil coba DuckDuckGo, kalau tetap gagal tampil inisial */
+window.pkLogoLg = (img, gagal) => {
+  if (!gagal && img.naturalWidth > 16) return;
+  const sisa = (img.dataset.alt || "").split("|").filter(Boolean);
+  if (sisa.length) { img.dataset.alt = sisa.slice(1).join("|"); img.src = sisa[0]; } else img.remove();
+};
 const sisaHari = t => t ? Math.round((new Date(t + "T00:00:00") - new Date(D.hariIni + "T00:00:00")) / 864e5) : null;
 const daftarLangganan = () => (D.langganan || []).filter(x => x.nama).map(x => ({ ...x, h: sisaHari(x.jatuhTempo) }))
   .sort((a, b) => (a.h == null ? 9999 : a.h) - (b.h == null ? 9999 : b.h));
