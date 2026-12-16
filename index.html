@@ -269,6 +269,22 @@ h2 small{font-size:13px;font-weight:400;color:var(--faint)}
 @keyframes isi{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 .sambut small{position:absolute;bottom:calc(32px + env(safe-area-inset-bottom));font-size:12px;color:var(--faint)}
 @media (prefers-reduced-motion:reduce){.sambut .garis i{animation:none;width:100%}}
+
+/* langganan */
+.lg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:900px){.lg-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.lg-kartu{display:flex;flex-direction:column;gap:2px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);min-width:0}
+.lg-kartu .logo{width:40px;height:40px;margin-bottom:8px}
+.lg-kartu b{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg-kartu>span{font-size:14px;font-weight:500}
+.lg-kartu>span em{font-style:normal;font-family:inherit;font-size:11px;font-weight:400;color:var(--faint);margin-left:2px}
+.lg-tempo{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--faint);margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.lg-tempo i{font-style:normal;font-weight:500;white-space:nowrap}
+.lg-kartu.aman .lg-tempo i{color:var(--mint)}
+.lg-kartu.segera{border-color:rgba(168,116,31,.35);background:var(--amber-soft)}
+.lg-kartu.segera .lg-tempo i{color:var(--amber)}
+.lg-kartu.telat{border-color:rgba(194,69,59,.35);background:var(--rose-soft)}
+.lg-kartu.telat .lg-tempo i{color:var(--rose)}
 </style>
 </head>
 <body>
@@ -576,10 +592,39 @@ function beranda(){
     <div class="kaca k"><span><i class="dot" style="background:var(--lav)"></i>Anggaran terpakai</span><b class="num">${persen(pakai)}</b>
       <div class="bar"><i class="${kelasBar(pakai)}" style="width:${Math.min(100, pakai*100)}%"></i></div><em class="num">${singkat(b.dalamAnggaran)} dari ${singkat(D.batasTotal)}</em></div>
   </section>
+  ${langgananHtml()}
   ${konverterHtml()}`;
   pasangKonverter();
 }
 
+
+
+/* ---------- langganan (sheet "Langganan", lewat Code.gs: data.langganan) ---------- */
+const LOGO_LG = [[/claude|anthropic/i,"claude.ai","#c96442"],[/elevenlabs/i,"elevenlabs.io","#111111"],[/allianz/i,"allianz.co.id","#003781"],
+  [/apple music/i,"music.apple.com","#fa243c"],[/repliz/i,"repliz.com","#4f46e5"],[/bstation|bilibili/i,"bilibili.tv","#00a1d6"],
+  [/indosat|im3/i,"indosatooredoo.com","#e0a800"],[/telkomsel|pulsa|paket internet/i,"telkomsel.com","#e4002b"],[/netflix/i,"netflix.com","#e50914"],
+  [/spotify/i,"spotify.com","#1db954"],[/youtube/i,"youtube.com","#ff0000"],[/icloud/i,"icloud.com","#3693f3"],[/google/i,"google.com","#4285f4"]];
+function logoLg(x){
+  let dom = x.logo || "", warna = "#5e554a";
+  for (const [re, d, w] of LOGO_LG) if (re.test(x.nama)) { if (!dom) dom = d; warna = w; break; }
+  const ini = esc((x.nama || "?").replace(/[^A-Za-z0-9 ]/g, " ").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "?");
+  const img = dom ? `<img alt="" loading="lazy" referrerpolicy="no-referrer" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(dom)}&sz=128" onload="pkLogo(this)" onerror="this.remove()">` : "";
+  return `<div class="logo" style="background:${warna}"><i>${ini}</i>${img}</div>`;
+}
+const sisaHari = t => t ? Math.round((new Date(t + "T00:00:00") - new Date(D.hariIni + "T00:00:00")) / 864e5) : null;
+const daftarLangganan = () => (D.langganan || []).filter(x => x.nama).map(x => ({ ...x, h: sisaHari(x.jatuhTempo) }))
+  .sort((a, b) => (a.h == null ? 9999 : a.h) - (b.h == null ? 9999 : b.h));
+function langgananHtml(){
+  const L = daftarLangganan(); if (!L.length) return "";
+  const perBln = L.reduce((s, x) => s + (x.perBulan || 0), 0);
+  const st = h => h == null ? ["", ""] : h < 0 ? ["telat", "lewat " + (-h) + " hari"] : h === 0 ? ["segera", "hari ini"]
+    : h <= 7 ? ["segera", h === 1 ? "besok" : h + " hari lagi"] : ["aman", h + " hari lagi"];
+  return `<section class="kaca lebar lg"><h2>Langganan <small><span class="num">${singkat(perBln)}</span> / bulan · ${L.length} aktif</small></h2>
+    <div class="lg-grid">${L.map(x => { const [k, t] = st(x.h); return `<div class="lg-kartu ${k}">${logoLg(x)}
+      <b title="${esc(x.nama)}">${esc(x.nama)}</b><span class="num">${rp(x.nominal)}<em>/${/Tahun/i.test(x.siklus) ? "thn" : "bln"}</em></span>
+      <div class="lg-tempo"><span>${x.jatuhTempo ? tglPendek(x.jatuhTempo).replace(/ \d{4}$/, m => (x.h > 300 ? m : "")) : "–"}</span><i>${t}</i></div></div>`; }).join("")}</div>
+    <div class="konv-ket">Dari sheet Langganan · ±${singkat(perBln * 12)} per tahun. Setelah bayar, ganti tanggal "Terakhir bayar" di sheet.</div></section>`;
+}
 
 /* ---------- konverter mata uang: Rupiah → RMB, SGD, USD, MYR (kurs Google Finance dari sheet, diperbarui tiap jam) ---------- */
 const MATA_KONV = [["CNY","¥","RMB (Yuan Tiongkok)","¥"],["SGD","S$","Dolar Singapura","S$"],["USD","$","Dolar Amerika","$"],["MYR","RM","Ringgit Malaysia","RM"]];
@@ -785,6 +830,9 @@ function notifikasi(){
   if (lewat.length) item.push({ m: true, ico:ikon("awas"), bg:"var(--rose-soft)", j: lewat.length === 1 ? `Anggaran ${esc(lewat[0].kategori)} lewat` : `${lewat.length} anggaran lewat batas`,
     s: lewat.length === 1 ? `terpakai ${singkat(b.kat[lewat[0].kategori])} dari ${singkat(lewat[0].batas)}` : lewat.map(a => esc(a.kategori)).join(", "), n:"",
     jalan: `Anggaran lewat batas: ${lewat.map(a => esc(a.kategori)).join(", ")}` });
+  daftarLangganan().filter(x => x.h != null && x.h <= 3).forEach(x => item.push({ m: true, ico:ikon("kartu"), bg: x.h < 0 ? "var(--rose-soft)" : "var(--amber-soft)",
+    j:`Bayar ${esc(x.nama)}`, s:`${x.h < 0 ? "lewat jatuh tempo" : "jatuh tempo"} ${tglPendek(x.jatuhTempo)} · ${x.h < 0 ? (-x.h) + " hari lalu" : teksHari(x.h)}`, n: rp(x.nominal),
+    jalan: `Langganan ${esc(x.nama)} ${rp(x.nominal)} ${x.h < 0 ? "sudah lewat jatuh tempo" : "jatuh tempo " + teksHari(x.h)}` }));
   depo.forEach(o => item.push({ m: o.h <= 7, ico:ikon("bank"), bg:"var(--sky-soft)", j:"Deposito jatuh tempo", s:`${tglPendek(o.x.tempo)} · ${teksHari(o.h)}`, n: rp(o.x.nilai),
     jalan: `Deposito jatuh tempo ${tglPendek(o.x.tempo)} (${teksHari(o.h)}), putuskan mau diperpanjang atau dicairkan` }));
   const penting = item.filter(i => i.m).length;
