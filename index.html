@@ -270,6 +270,16 @@ h2 small{font-size:13px;font-weight:400;color:var(--faint)}
 .sambut small{position:absolute;bottom:calc(32px + env(safe-area-inset-bottom));font-size:12px;color:var(--faint)}
 @media (prefers-reduced-motion:reduce){.sambut .garis i{animation:none;width:100%}}
 
+.konv-baris{display:flex;gap:8px;align-items:stretch}
+.konv-baris .konv-in{flex:1;min-width:0}
+.konv-swap{flex:none;width:52px;border:1px solid var(--line-2);background:var(--card);border-radius:10px;display:grid;place-items:center;color:var(--accent);cursor:pointer;transition:background-color .15s var(--ease)}
+.konv-swap:hover{background:var(--accent-soft)}
+.konv-swap:active{transform:scale(.96)}
+.konv-swap .ik{width:20px;height:20px;transform:rotate(90deg)}
+.konv-mata{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.konv-mata button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;font-family:var(--mono);font-size:12px;color:var(--muted);cursor:pointer}
+.konv-mata button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.rk .valas{display:block;font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:2px}
 /* langganan */
 .lg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media (min-width:900px){.lg-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -638,33 +648,76 @@ function langgananHtml(){
 const MATA_KONV = [["CNY","¥","RMB (Yuan Tiongkok)","¥"],["SGD","S$","Dolar Singapura","S$"],["USD","$","Dolar Amerika","$"],["MYR","RM","Ringgit Malaysia","RM"]];
 const kursKonv = () => { const k = Object.assign({}, D && D.kursMulti || {}); if (!k.CNY && D && D.kurs) k.CNY = D.kurs; return k; };
 const formatRibuan = n => n ? Math.round(n).toLocaleString("id-ID") : "";
+let konvArah = baca("pk_konv_arah") === "asing" ? "asing" : "idr";
+let konvMata = MATA_KONV.some(m => m[0] === baca("pk_konv_mata")) ? baca("pk_konv_mata") : "CNY";
+const angkaInput = s => +String(s || "").replace(/[^\d,]/g, "").replace(",", ".") || 0;
+function formatAsing(teks){                       // "1234,5" -> "1.234,5" (maks 2 desimal)
+  const t = String(teks || "").replace(/[^\d,]/g, ""); if (!t) return "";
+  const [bulat, ...sisa] = t.split(",");
+  const b = bulat ? (+bulat).toLocaleString("id-ID") : "0";
+  return sisa.length ? b + "," + sisa.join("").slice(0, 2) : b;
+}
+const nominalAsing = n => n.toLocaleString("id-ID", { maximumFractionDigits: 2 });
 function konverterHtml(){
-  const k = kursKonv();
-  const awal = +(baca("pk_konv") || 1000000) || 1000000;
-  return `<section class="kaca konv" id="konv"><h2>Konversi mata uang <small>Rupiah ke RMB, SGD, USD, MYR</small></h2>
-    <div class="konv-in"><span>Rp</span><input id="konvRp" type="text" inputmode="numeric" autocomplete="off" value="${formatRibuan(awal)}" aria-label="Nominal rupiah"></div>
-    <div class="konv-chip">${[100000,500000,1000000,5000000,10000000].map(n => `<button type="button" data-n="${n}">${n >= 1e6 ? (n/1e6) + " jt" : (n/1e3) + " rb"}</button>`).join("")}</div>
-    <div class="konv-hasil">${MATA_KONV.map(([kd, bd, nm, sm]) => `<div class="kv"><div class="bendera">${bd}</div>
-      <div class="nm"><b>${kd} <small style="font-weight:400;color:var(--faint)">${nm}</small></b><span>${k[kd] ? "Rp" + k[kd].toLocaleString("id-ID", { maximumFractionDigits: 2 }) + " per 1 " + kd : "kurs belum tersedia"}</span></div>
-      <div class="nilai" data-m="${kd}">…</div></div>`).join("")}</div>
+  const k = kursKonv(), asing = konvArah === "asing";
+  const mt = MATA_KONV.find(m => m[0] === konvMata) || MATA_KONV[0];
+  const awal = asing ? (+(baca("pk_konv_a") || 100) || 100) : (+(baca("pk_konv") || 1000000) || 1000000);
+  const chip = asing ? [10, 50, 100, 500, 1000] : [100000, 500000, 1000000, 5000000, 10000000];
+  const baris = (kd, bd, nm, ket) => `<div class="kv"><div class="bendera">${bd}</div>
+      <div class="nm"><b>${kd} <small style="font-weight:400;color:var(--faint)">${nm}</small></b><span>${ket}</span></div>
+      <div class="nilai" data-m="${kd}">…</div></div>`;
+  const ketKurs = kd => k[kd] ? "Rp" + k[kd].toLocaleString("id-ID", { maximumFractionDigits: 2 }) + " per 1 " + kd : "kurs belum tersedia";
+  const hasil = asing
+    ? baris("IDR", "Rp", "Rupiah", ketKurs(mt[0])) + MATA_KONV.filter(m => m[0] !== mt[0]).map(([kd, bd, nm]) =>
+        baris(kd, bd, nm, k[kd] && k[mt[0]] ? "1 " + mt[0] + " = " + (k[mt[0]] / k[kd]).toLocaleString("id-ID", { maximumFractionDigits: 4 }) + " " + kd : "kurs belum tersedia")).join("")
+    : MATA_KONV.map(([kd, bd, nm]) => baris(kd, bd, nm, ketKurs(kd))).join("");
+  return `<section class="kaca konv" id="konv"><h2>Konversi mata uang <small>${asing ? esc(mt[2]) + " ke Rupiah" : "Rupiah ke RMB, SGD, USD, MYR"}</small></h2>
+    ${asing ? `<div class="konv-mata" role="group" aria-label="Pilih mata uang">${MATA_KONV.map(([kd, bd]) => `<button type="button" data-mt="${kd}" class="${kd === mt[0] ? "on" : ""}">${bd} ${kd}</button>`).join("")}</div>` : ""}
+    <div class="konv-baris"><div class="konv-in"><span>${asing ? mt[3] : "Rp"}</span><input id="konvRp" type="text" inputmode="${asing ? "decimal" : "numeric"}" autocomplete="off" value="${asing ? formatAsing(String(awal).replace(".", ",")) : formatRibuan(awal)}" aria-label="${asing ? "Nominal " + mt[0] : "Nominal rupiah"}"></div>
+      <button class="konv-swap" id="konvSwap" type="button" aria-label="Tukar arah konversi" title="${asing ? "Ubah ke Rupiah → mata uang asing" : "Ubah ke mata uang asing → Rupiah"}">${ikon("pindah")}</button></div>
+    <div class="konv-chip">${chip.map(n => `<button type="button" data-n="${n}">${asing ? mt[3] + " " + n.toLocaleString("id-ID") : n >= 1e6 ? (n/1e6) + " jt" : (n/1e3) + " rb"}</button>`).join("")}</div>
+    <div class="konv-hasil">${hasil}</div>
     <div class="konv-ket">Kurs Google Finance (mid-market), diperbarui tiap jam · dimuat ${esc(D.waktu || "")}. Kurs bank atau money changer bisa sedikit berbeda.</div></section>`;
 }
 function hitungKonverter(){
   const inp = $("#konvRp"); if (!inp) return;
+  const k = kursKonv(), tulis = (kd, teks) => { const el = app.querySelector('.nilai[data-m="' + kd + '"]'); if (el) el.textContent = teks; };
+  if (konvArah === "asing") {
+    const v = angkaInput(inp.value), rpv = k[konvMata] ? v * k[konvMata] : 0;
+    tulis("IDR", k[konvMata] ? "Rp " + Math.round(rpv).toLocaleString("id-ID") : "—");
+    MATA_KONV.forEach(([kd, , , sm]) => { if (kd !== konvMata) tulis(kd, k[kd] && k[konvMata] ? sm + " " + (rpv / k[kd]).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—"); });
+    return;
+  }
   const rpv = +(inp.value.replace(/\D/g, "")) || 0;
-  const k = kursKonv();
-  MATA_KONV.forEach(([kd, , , sm]) => {
-    const el = app.querySelector('.nilai[data-m="' + kd + '"]'); if (!el) return;
-    el.textContent = k[kd] ? sm + " " + (rpv / k[kd]).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—";
-  });
+  MATA_KONV.forEach(([kd, , , sm]) => tulis(kd, k[kd] ? sm + " " + (rpv / k[kd]).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—"));
+}
+function gambarUlangKonverter(){
+  const lama = $("#konv"); if (!lama) return;
+  lama.outerHTML = konverterHtml(); pasangKonverter();
 }
 function pasangKonverter(){
   const inp = $("#konvRp"); if (!inp) return;
+  const asing = konvArah === "asing";
   inp.oninput = () => {
-    const n = +(inp.value.replace(/\D/g, "")) || 0;
-    inp.value = formatRibuan(n); simpan("pk_konv", String(n)); hitungKonverter();
+    if (asing) { inp.value = formatAsing(inp.value); simpan("pk_konv_a", String(angkaInput(inp.value))); }
+    else { const n = +(inp.value.replace(/\D/g, "")) || 0; inp.value = formatRibuan(n); simpan("pk_konv", String(n)); }
+    hitungKonverter();
   };
-  app.querySelectorAll(".konv-chip button").forEach(b => b.onclick = () => { inp.value = formatRibuan(+b.dataset.n); simpan("pk_konv", b.dataset.n); hitungKonverter(); });
+  app.querySelectorAll(".konv-chip button").forEach(b => b.onclick = () => {
+    const n = +b.dataset.n;
+    if (asing) { inp.value = formatAsing(String(n)); simpan("pk_konv_a", String(n)); }
+    else { inp.value = formatRibuan(n); simpan("pk_konv", String(n)); }
+    hitungKonverter();
+  });
+  app.querySelectorAll(".konv-mata button").forEach(b => b.onclick = () => { konvMata = b.dataset.mt; simpan("pk_konv_mata", konvMata); gambarUlangKonverter(); });
+  const sw = $("#konvSwap");
+  if (sw) sw.onclick = () => {
+    const k = kursKonv();
+    // bawa nominalnya: Rp → nilai asing, atau nilai asing → Rp
+    if (asing) { const v = angkaInput(inp.value); if (v && k[konvMata]) simpan("pk_konv", String(Math.round(v * k[konvMata]))); }
+    else { const r = +(inp.value.replace(/\D/g, "")) || 0; if (r && k[konvMata]) simpan("pk_konv_a", String(Math.round(r / k[konvMata] * 100) / 100)); }
+    konvArah = asing ? "idr" : "asing"; simpan("pk_konv_arah", konvArah); gambarUlangKonverter();
+  };
   hitungKonverter();
 }
 
@@ -674,6 +727,12 @@ setInterval(() => { if (!document.hidden && D) muat(); }, 3600000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && D && Date.now() - terakhirMuat > 3600000) muat(); });
 
 /* ---------- Saldo ---------- */
+/* nominal asli mata uang asing (mis. 819,70 CNY) dari sheet Aset & Investasi */
+function valasTeks(nama){
+  const v = (D.valasRinci || []).find(x => x.nama && (nama.toLowerCase().indexOf(x.nama.toLowerCase()) >= 0 || x.nama.toLowerCase().indexOf(nama.toLowerCase()) >= 0));
+  if (!v || !v.jumlah) return "";
+  return `<span class="valas">${tutup ? BINTANG : v.jumlah.toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${esc(v.mata)}${v.kurs ? ` · Rp${desimal(v.kurs, 2)}/${esc(v.mata)}` : ""}</span>`;
+}
 function saldo(){
   const u = D.uang || {}, rek = D.rekening || [];
   const urut = ["Rekening","Tabungan","Mata Uang Asing","Kartu Kredit"];
@@ -683,7 +742,9 @@ function saldo(){
   <section class="kaca hero total-uang"><div class="label">Total uang (setelah tagihan kartu)</div><div class="besar num">${rp(u.total)}</div>
     <div class="mini" style="margin-top:12px"><div><span>Rekening</span><b class="num">${singkat(u.rekening)}</b></div><div><span>Tabungan</span><b class="num">${singkat(u.tabungan)}</b></div><div><span>WeChat Pay</span><b class="num">${singkat(u.valas)}</b></div></div></section>
   ${nama.map(g => `<div class="grup">${esc(g)}</div>` + grup[g].map(r =>
-    `<div class="kaca rk ${r.saldo < 0 ? "neg" : ""}">${logo(r.nama)}<div><b>${esc(r.nama)}</b><span>${esc(r.tipe)}</span></div><strong class="num">${rp(r.saldo)}</strong></div>`).join("")).join("")}
+    `<div class="kaca rk ${r.saldo < 0 ? "neg" : ""}">${logo(r.nama)}<div><b>${esc(r.nama)}</b><span>${esc(r.tipe)}</span>${valasTeks(r.nama)}</div><strong class="num">${rp(r.saldo)}</strong></div>`).join("")).join("")}
+  ${(() => { const y = D.yikatong; if (!y || rek.some(r => /YIKATONG/i.test(r.nama))) return "";
+    return `<div class="grup">Kartu Pembayaran</div><div class="kaca rk">${logo("YIKATONG")}<div><b>YIKATONG</b><span>Kartu dari perusahaan · isi dari potongan gaji</span></div><strong class="num">${rp(y.saldo)}</strong></div>`; })()}
   ${(() => { const tb = tabBersama(); return tb > 0 ? `<div class="grup">Tabungan Bersama</div><div class="kaca rk">${logo("Tabungan Bersama")}<div><b>Tabungan Bersama</b><span>Bagian kamu · tidak dihitung di total uang</span></div><strong class="num">${rp(tb)}</strong></div>` : ""; })()}
   <div class="kaki">Data langsung dari Google Sheets</div>`;
 }
