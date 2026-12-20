@@ -531,7 +531,7 @@ function hitungBulan(ym){
       if (isTitipan(t.kategori)) { r.titipKeluar += t.nominal; return; }
       r.keluar += t.nominal;
       const k = t.kategori || "Lain-lain"; r.kat[k] = (r.kat[k] || 0) + t.nominal;
-      if (/Novi|Keluarga/i.test(t.kategori)) r.luarAnggaran += t.nominal;
+      if (/Novi|Keluarga|Kesehatan/i.test(t.kategori)) r.luarAnggaran += t.nominal; // sosial & proteksi (Allianz) di luar batas hidup
     }
   });
   (D.untungKurs || []).forEach(u => { if (bulanDari(u.tgl) === ym) r.kurs += u.untung; });
