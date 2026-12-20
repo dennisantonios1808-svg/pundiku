@@ -280,21 +280,33 @@ h2 small{font-size:13px;font-weight:400;color:var(--faint)}
 .konv-mata button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;font-family:var(--mono);font-size:12px;color:var(--muted);cursor:pointer}
 .konv-mata button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .rk .valas{display:block;font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:2px}
-/* langganan */
-.lg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-@media (min-width:900px){.lg-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.lg-kartu{display:flex;flex-direction:column;gap:2px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);min-width:0}
-.lg-kartu .logo{width:40px;height:40px;margin-bottom:8px}
-.lg-kartu b{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lg-kartu>span{font-size:14px;font-weight:500}
-.lg-kartu>span em{font-style:normal;font-family:inherit;font-size:11px;font-weight:400;color:var(--faint);margin-left:2px}
-.lg-tempo{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--faint);margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
-.lg-tempo i{font-style:normal;font-weight:500;white-space:nowrap}
-.lg-kartu.aman .lg-tempo i{color:var(--mint)}
-.lg-kartu.segera{border-color:rgba(168,116,31,.35);background:var(--amber-soft)}
-.lg-kartu.segera .lg-tempo i{color:var(--amber)}
-.lg-kartu.telat{border-color:rgba(194,69,59,.35);background:var(--rose-soft)}
-.lg-kartu.telat .lg-tempo i{color:var(--rose)}
+/* langganan: kartu bertumpuk ala Apple Wallet */
+.wallet{position:relative;max-width:560px;margin:4px auto 0;padding-bottom:2px}
+.wk{--w:#5e554a;position:relative;display:block;width:100%;text-align:left;border:0;border-radius:20px;padding:16px 18px;height:172px;margin-top:-92px;color:#fff;cursor:pointer;
+  background:linear-gradient(155deg,color-mix(in srgb,var(--w) 88%,#fff) 0%,var(--w) 45%,color-mix(in srgb,var(--w) 70%,#000) 100%);
+  box-shadow:0 -1px 0 rgba(255,255,255,.18) inset,0 -6px 16px rgba(0,0,0,.16);transition:margin-top .35s var(--ease),transform .2s var(--ease)}
+.wk:first-child{margin-top:0}
+.wk:active{transform:scale(.99)}
+.wk.buka+.wk{margin-top:10px}
+.wk-atas{display:flex;align-items:center;gap:12px;min-width:0;min-height:48px}
+.wk .logo{width:44px;height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.85);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.wk .logo img{inset:5px;width:calc(100% - 10px);height:calc(100% - 10px)}
+.wk-nama{flex:1;min-width:0}
+.wk-nama b{display:block;font-size:16px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk-nama span{display:block;font-size:12px;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk-harga{text-align:right;flex:none}
+.wk-harga b{display:block;font-size:15px;font-weight:600}
+.wk-harga span{display:inline-block;margin-top:3px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.2)}
+.wk.segera .wk-harga span{background:#ffd166;color:#4a3300}
+.wk.telat .wk-harga span{background:#ff6b5e;color:#fff}
+.wk-detail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px;padding-top:12px;border-top:1px solid rgba(255,255,255,.22);opacity:.25;transition:opacity .3s var(--ease)}
+.wk.buka .wk-detail,.wk:last-child .wk-detail{opacity:1}
+.wk-detail div{min-width:0}
+.wk-detail small{display:block;font-size:10px;text-transform:none;opacity:.75}
+.wk-detail i{display:block;font-style:normal;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk-catatan{margin-top:8px;font-size:11px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wallet-sum{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:14px auto 0;max-width:560px}
+@media (prefers-reduced-motion:reduce){.wk{transition:none}}
 </style>
 </head>
 <body>
@@ -605,6 +617,7 @@ function beranda(){
   ${langgananHtml()}
   ${konverterHtml()}`;
   pasangKonverter();
+  pasangWallet();
 }
 
 
@@ -635,13 +648,28 @@ const daftarLangganan = () => (D.langganan || []).filter(x => x.nama).map(x => (
 function langgananHtml(){
   const L = daftarLangganan(); if (!L.length) return "";
   const perBln = L.reduce((s, x) => s + (x.perBulan || 0), 0);
-  const st = h => h == null ? ["", ""] : h < 0 ? ["telat", "lewat " + (-h) + " hari"] : h === 0 ? ["segera", "hari ini"]
+  const st = h => h == null ? ["", "–"] : h < 0 ? ["telat", "lewat " + (-h) + " hari"] : h === 0 ? ["segera", "hari ini"]
     : h <= 7 ? ["segera", h === 1 ? "besok" : h + " hari lagi"] : ["aman", h + " hari lagi"];
+  const warnaLg = x => { for (const [re, , w] of LOGO_LG) if (re.test(x.nama)) return w; return "#5e554a"; };
+  const tahunan = x => /Tahun/i.test(x.siklus);
   return `<section class="kaca lebar lg"><h2>Langganan <small><span class="num">${singkat(perBln)}</span> / bulan · ${L.length} aktif</small></h2>
-    <div class="lg-grid">${L.map(x => { const [k, t] = st(x.h); return `<div class="lg-kartu ${k}">${logoLg(x)}
-      <b title="${esc(x.nama)}">${esc(x.nama)}</b><span class="num">${rp(x.nominal)}<em>/${/Tahun/i.test(x.siklus) ? "thn" : "bln"}</em></span>
-      <div class="lg-tempo"><span>${x.jatuhTempo ? tglPendek(x.jatuhTempo).replace(/ \d{4}$/, m => (x.h > 300 ? m : "")) : "–"}</span><i>${t}</i></div></div>`; }).join("")}</div>
-    <div class="konv-ket">Dari sheet Langganan · ±${singkat(perBln * 12)} per tahun. Setelah bayar, ganti tanggal "Terakhir bayar" di sheet.</div></section>`;
+    <div class="wallet" id="wallet">${L.map((x, i) => { const [k, t] = st(x.h); return `<button type="button" class="wk ${k}" style="--w:${warnaLg(x)};z-index:${i + 1}" aria-expanded="false">
+      <div class="wk-atas">${logoLg(x)}<div class="wk-nama"><b>${esc(x.nama)}</b><span>${esc(x.siklus || "Bulanan")}${x.bayar ? " · " + esc(x.bayar) : ""}</span></div>
+        <div class="wk-harga"><b class="num">${rp(x.nominal)}</b><span>${t}</span></div></div>
+      <div class="wk-detail"><div><small>Jatuh tempo</small><i>${x.jatuhTempo ? tglPendek(x.jatuhTempo) : "–"}</i></div>
+        <div><small>Terakhir bayar</small><i>${x.terakhir ? tglPendek(x.terakhir) : "–"}</i></div>
+        <div><small>${tahunan(x) ? "Setara / bulan" : "Per tahun"}</small><i class="num">${tahunan(x) ? rp(Math.round(x.perBulan || 0)) : singkat((x.nominal || 0) * 12)}</i></div></div>
+      ${x.catatan ? `<div class="wk-catatan">${esc(x.catatan)}</div>` : ""}</button>`; }).join("")}</div>
+    <div class="wallet-sum"><span>Ketuk kartu untuk lihat detail</span><span>±${singkat(perBln * 12)} per tahun</span></div></section>`;
+}
+function pasangWallet(){
+  const w = document.getElementById("wallet"); if (!w) return;
+  w.addEventListener("click", e => {
+    const k = e.target.closest(".wk"); if (!k) return;
+    const buka = !k.classList.contains("buka");
+    w.querySelectorAll(".wk.buka").forEach(x => { x.classList.remove("buka"); x.setAttribute("aria-expanded", "false"); });
+    if (buka) { k.classList.add("buka"); k.setAttribute("aria-expanded", "true"); }
+  });
 }
 
 /* ---------- konverter mata uang: Rupiah → RMB, SGD, USD, MYR (kurs Google Finance dari sheet, diperbarui tiap jam) ---------- */
