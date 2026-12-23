@@ -468,7 +468,7 @@ const IKON_KAT = [[/Makanan|Minuman/i,"makan"],[/Transport/i,"mobil"],[/Rumah Ta
   [/Pendidikan/i,"buku"],[/Hiburan/i,"main"],[/Pakaian|Belanja/i,"baju"],[/Novi|Keluarga|Sosial/i,"bersama"],[/Gaji|Bonus|Usaha/i,"coins"]];
 const ikonKat = k => { for (const [re, n] of IKON_KAT) if (re.test(k || "")) return n; return null; };
 const ikon = n => `<svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IK[n] || ""}</svg>`;
-const EMOJI = [[/Bersama/i,"bersama"],[/Tunai/i,"tunai"],[/Tabungan Rumah/i,"rumah"],[/Merokok/i,"rokok"],[/Deposito/i,"bank"],[/Dana Darurat/i,"pelampung"],[/Pensiun/i,"payung"]];
+const EMOJI = [[/Bersama/i,"bersama"],[/Tunai/i,"tunai"],[/Tabungan Rumah/i,"rumah"],[/Merokok/i,"rokok"],[/Deposito/i,"bank"],[/SBN|Sukuk|ST0\d|ORI\d|SR0\d/i,"struk"],[/IDX|Indeks|Saham/i,"naik"],[/TRIM|Pasar Uang|Reksa/i,"coins"],[/Dana Darurat/i,"pelampung"],[/Pensiun/i,"payung"]];
 window.pkLogo = img => { if (img.naturalWidth && img.naturalWidth <= 16) img.remove(); };
 function logo(nama, kecil){
   const cls = "logo" + (kecil ? " kecil" : "");
@@ -600,13 +600,17 @@ function gambar(){
 /* ---------- daftar investasi (dipakai Beranda & halaman Investasi) ---------- */
 function grupInvestasi(){
   const I = D.investasi || {}, jum = a => (a || []).reduce((s, x) => s + (x.nilai || 0), 0);
-  const I2 = Object.assign({}, I, { deposito: (I.deposito || []).map(x => Object.assign({}, x, { modal: x.pokok || 0, untung: (x.nilai || 0) - (x.pokok || 0) })) });
+  const SBN = /SBN|Sukuk|ST0\d|ORI\d|SR0\d|Obligasi/i;
+  const depo = (I.deposito || []).map(x => Object.assign({}, x, { modal: x.pokok || 0, untung: (x.nilai || 0) - (x.pokok || 0) }));
+  const I2 = Object.assign({}, I, { deposito: depo.filter(x => !SBN.test(x.nama)),
+    reksadana: (I.reksadana || []).map(x => Object.assign({}, x, { tipe: "rd" })).concat(depo.filter(x => SBN.test(x.nama)).map(x => Object.assign({}, x, { tipe: "sbn" }))) });
   const jumU = a => (a || []).reduce((s, x) => s + (x.modal ? (x.untung || 0) : 0), 0);
   const jumM = a => (a || []).reduce((s, x) => s + (x.modal || 0), 0);
   return [
     { id:"crypto", nama:"Crypto", ico:ikon("coins"), bg:"var(--amber-soft)", warna:"#a8741f", isi:I.crypto || [] },
     { id:"saham", nama:"Saham", ico:ikon("naik"), bg:"var(--sky-soft)", warna:"#1f6f54", isi:I.saham || [] },
     { id:"bibit", nama:"Dana Darurat & Pensiun", sub:"Reksa dana di Bibit", ico:ikon("pelampung"), bg:"var(--mint-soft)", warna:"#5b7f99", isi:I.bibit || [] },
+    { id:"reksadana", nama:"Reksa Dana & SBN", sub:"Bibit · akun sendiri", ico:ikon("coins"), bg:"var(--mint-soft)", warna:"#3f8f7a", isi:I2.reksadana },
     { id:"deposito", nama:"Deposito", ico:ikon("bank"), bg:"var(--lav-soft)", warna:"#8a9a5b", isi:I2.deposito },
     { id:"emas", nama:"Emas Digital", ico:ikon("emas"), bg:"#fff1c9", warna:"#c49a6c", isi:I.emas || [] }
   ].map(g => ({ ...g, total: jum(g.isi), untung: jumU(g.isi), modal: jumM(g.isi) })).filter(g => g.isi.length);
@@ -854,6 +858,9 @@ function rincian(g, x){
   }
   if (g.id === "saham") return { judul: esc(x.nama), sub: `${tutup ? "** lot" : x.lot > 0 && x.lot < 1 ? "fraksional" : desimal(x.lot,0) + " lot"} · harga ${tutup ? BINTANG : "Rp" + desimal(x.harga, 0)}`, kunci: x.nama };
   if (g.id === "emas") return { judul: esc(x.nama.replace(/^Emas digital\s*-\s*/i, "Emas · ")), sub: `${tutup ? "**" : desimal(x.gram, 4)} gram · buyback ${tutup ? BINTANG : "Rp" + desimal(x.harga, 0)}/g`, kunci: x.nama };
+  if (g.id === "reksadana") return x.tipe === "sbn"
+    ? { judul: esc((x.nama.match(/(?:ST|SR|ORI|SBR)\d+(?:-T\d)?/i) || [x.nama.replace(/\s*\(.*\)/, "")])[0]), sub: `${/Sukuk/i.test(x.nama) ? "Sukuk Tabungan" : "Obligasi negara"} · ${x.bunga ? desimal(x.bunga*100, 2) + "%/thn · " : ""}jatuh tempo ${tglPendek(x.tempo)}`, kunci: x.nama }
+    : { judul: esc(x.nama.replace(/\s+Indeks\s+/i, " ").replace(/\s+Kelas\s+/i, " ")), sub: esc(x.jenis || "Reksa dana") + " · SIP tiap tgl 2", kunci: x.nama };
   if (g.id === "deposito") return { judul: esc(x.nama), sub: `${x.bunga ? desimal(x.bunga*100, 2) + "%/thn · " : ""}jatuh tempo ${tglPendek(x.tempo)}`, kunci: "Deposito" };
   return { judul: esc(x.nama.replace(/\s*\(Bibit\)/i, "")), sub: "Bibit", kunci: x.nama };
 }
