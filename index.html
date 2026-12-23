@@ -16,14 +16,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" onload="window.pkChartSiap && pkChartSiap()"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" onload="window.pkChartSiap && pkChartSiap()" onerror="window.pkChartGagal = true; window.pkChartSiap && pkChartSiap()"></script>
 <style>
 :root{
   /* buku kas: kertas hangat, tinta, angka mono */
   --bg:#f7f4ee; --card:#fdfbf7; --raised:#efe9df; --line:rgba(31,27,22,.08); --line-2:rgba(31,27,22,.12);
-  --ink:#1f1b16; --muted:#5e554a; --faint:#7b7266;
+  --ink:#1f1b16; --muted:#5e554a; --faint:#6b6357;
   --accent:#1f6f54; --accent-soft:#e3eee8;
-  --mint:#2f8a5f; --mint-soft:#e5f1ea; --rose:#c2453b; --rose-soft:#f6e4e1;
+  --mint:#22744d; --mint-soft:#e5f1ea; --rose:#b33d34; --rose-soft:#f6e4e1;
   --lav:#5e554a; --lav-soft:#efe9df; --amber:#a8741f; --amber-soft:#f3e9d6; --sky-soft:#e8edf0;
   --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   --ease:cubic-bezier(.22,1,.36,1);
@@ -32,7 +32,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:"Instrument Sans",system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.4}
 body{padding:max(16px,env(safe-area-inset-top)) 16px calc(112px + env(safe-area-inset-bottom));overflow-x:hidden;-webkit-user-select:none;user-select:none}
-input{-webkit-user-select:text;user-select:text}
+input,.tx .isi,.tx .nom,.besar,.it b,.it strong,.rk b,.rk strong,.kv,.konv-hasil{-webkit-user-select:text;user-select:text}
 button{font-family:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .wadah{position:relative;z-index:1;max-width:560px;margin:0 auto}
@@ -44,6 +44,7 @@ main.masuk-kanan,main.masuk-kiri{animation:masuk .32s var(--ease)}
 .kaca{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 1px 2px rgba(31,27,22,.04);padding:20px}
 h2{margin:0 0 16px;font-size:15px;font-weight:500;color:var(--ink);display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
 h2 small{font-size:13px;font-weight:400;color:var(--faint)}
+b small{font-size:12px}
 .num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:0}
 .ik{width:18px;height:18px;flex:none}
 
@@ -55,7 +56,7 @@ h2 small{font-size:13px;font-weight:400;color:var(--faint)}
 .merek b{display:block;font-size:17px;font-weight:600;line-height:1.1}
 .merek span{font-size:12px;color:var(--faint);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .kanan{display:flex;gap:8px}
-.tombol{position:relative;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:10px;width:40px;height:40px;display:grid;place-items:center;cursor:pointer;transition:background-color .15s var(--ease),color .15s var(--ease)}
+.tombol{position:relative;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:12px;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;transition:background-color .15s var(--ease),color .15s var(--ease)}
 .tombol:hover{background:var(--raised);color:var(--ink)}
 .tombol:active{transform:scale(.97)}
 .tombol svg{width:18px;height:18px;stroke-width:1.5}
@@ -100,7 +101,7 @@ h2 small{font-size:13px;font-weight:400;color:var(--faint)}
 .komp-leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--muted);margin-bottom:16px}
 .komp-leg span{display:flex;align-items:center;gap:6px}
 .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line);padding-top:16px}
-.mini div{padding:0 12px;border-left:1px solid var(--line)}
+.mini div{padding:0 12px;border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between}
 .mini div:first-child{padding-left:0;border-left:0}
 .mini span{display:block;font-size:12px;color:var(--faint)}
 .mini b{display:block;font-size:15px;font-weight:500;margin-top:4px}
@@ -108,7 +109,10 @@ h2 small{font-size:13px;font-weight:400;color:var(--faint)}
 .bulan{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0}
 .bulan::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 12px;font:inherit;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;transition:background-color .15s var(--ease),color .15s var(--ease)}
+.chip{position:relative}
+.chip::after{content:"";position:absolute;inset:-5px -2px}
 .chip:hover{background:var(--raised)}
+.chip:active{background:var(--raised)}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
 .kpi{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -124,14 +128,18 @@ h2 small{font-size:13px;font-weight:400;color:var(--faint)}
 .bar i.awas{background:var(--amber)}
 
 .grafik{position:relative;height:220px}
-.donat{display:grid;grid-template-columns:148px 1fr;gap:16px;align-items:center}
-.donat .grafik{height:148px}
+.grafik-gagal{position:absolute;inset:0;display:grid;place-items:center;padding:12px;background:var(--raised);border-radius:12px}
+.donat{display:grid;grid-template-columns:132px 1fr;gap:16px;align-items:center}
+.donat .grafik{height:132px}
 .legenda{display:flex;flex-direction:column;gap:8px;font-size:13px;min-width:0}
 .legenda div{display:flex;align-items:center;gap:8px}
-.legenda span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.legenda span{flex:1;min-width:0;color:var(--muted);line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.legenda b{white-space:nowrap}
 .legenda b{font-size:13px;font-weight:500}
 .ang{display:flex;flex-direction:column;gap:12px}
 .ang .baris{display:flex;justify-content:space-between;font-size:13px}
+.ang-sub{display:flex;justify-content:space-between;align-items:baseline;margin:24px 0 12px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;font-weight:500;color:var(--muted)}
+.ang-sub span{font-size:12px;font-weight:400;color:var(--faint)}
 .ang .baris em{font-style:normal;color:var(--faint);font-size:12px}
 
 /* logo bank / koin */
@@ -164,6 +172,7 @@ h2 small{font-size:13px;font-weight:400;color:var(--faint)}
 .inv-kepala span{font-size:12px;color:var(--faint)}
 .inv-kepala strong{font-size:15px;font-weight:500;text-align:right}
 .inv-kepala strong small{display:block;font-size:12px;font-weight:400;white-space:nowrap;margin-top:2px}
+.inv-kepala strong small.keluar{color:var(--rose)}
 .it{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .it>div:not(.logo){flex:1;min-width:0}
 .it>div b{display:block;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -178,8 +187,11 @@ h2 small{font-size:13px;font-weight:400;color:var(--faint)}
 /* transaksi */
 .cari{width:100%;border:1px solid var(--line-2);background:var(--card);border-radius:10px;padding:12px 16px;font:inherit;font-size:14px;color:var(--ink);outline:none;margin-bottom:12px;transition:border-color .15s var(--ease)}
 .cari:focus{border-color:var(--accent)}
-.filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-.filter .chip{padding:4px 12px;font-size:12px}
+.filter{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -4px 8px;padding:6px 4px}
+.filter::-webkit-scrollbar{display:none}
+.filter{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
+.filter .chip{padding:8px 14px;font-size:13px}
+.filter .chip::after{inset:-6px -3px}
 .hari{font-size:12px;font-weight:500;color:var(--muted);margin:16px 4px 4px;display:flex;justify-content:space-between}
 .hari .num{font-weight:400;color:var(--faint)}
 .tx{display:flex;gap:12px;align-items:center;padding:12px 4px;border-top:1px solid var(--line)}
@@ -203,7 +215,7 @@ h2 small{font-size:13px;font-weight:400;color:var(--faint)}
 .pil{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / 5);border-radius:16px;pointer-events:none;
   background:var(--raised);transition:transform .32s var(--ease)}
 .tabbar.seret .pil{transition:none;background:var(--line-2)}
-.tab{position:relative;z-index:1;border:0;background:transparent;font:inherit;color:var(--faint);display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 6px;border-radius:16px;cursor:pointer;font-size:11px;font-weight:500;transition:color .15s var(--ease)}
+.tab{position:relative;z-index:1;border:0;background:transparent;font:inherit;color:var(--faint);display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 6px;border-radius:16px;cursor:pointer;font-size:12px;font-weight:500;min-height:52px;transition:color .15s var(--ease)}
 .tab svg{width:20px;height:20px;stroke-width:1.5}
 .tab.on{color:var(--ink)}
 .tabbar.seret .tab.dekat{color:var(--ink)}
@@ -222,8 +234,8 @@ h2 small{font-size:13px;font-weight:400;color:var(--faint)}
 .konv-in{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line-2);border-radius:10px;padding:4px 16px}
 .konv-in span{font-family:var(--mono);color:var(--faint)}
 .konv-in input{flex:1;min-width:0;border:0;background:transparent;font-family:var(--mono);font-size:22px;font-weight:500;color:var(--ink);padding:8px 0;outline:none;font-variant-numeric:tabular-nums}
-.konv-chip{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
-.konv-chip button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 12px;font-family:var(--mono);font-size:12px;color:var(--muted);cursor:pointer;transition:background-color .15s var(--ease)}
+.konv-chip{display:flex;gap:12px 8px;flex-wrap:wrap;margin:14px 0 6px}
+.konv-chip button{position:relative;min-height:34px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 12px;font-family:var(--mono);font-size:12px;color:var(--muted);cursor:pointer;transition:background-color .15s var(--ease)}
 .konv-chip button:hover,.konv-chip button:active{background:var(--raised);color:var(--ink)}
 .konv-hasil{display:flex;flex-direction:column;margin-top:8px}
 .kv{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
@@ -276,8 +288,9 @@ h2 small{font-size:13px;font-weight:400;color:var(--faint)}
 .konv-swap:hover{background:var(--accent-soft)}
 .konv-swap:active{transform:scale(.96)}
 .konv-swap .ik{width:20px;height:20px;transform:rotate(90deg)}
-.konv-mata{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.konv-mata button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;font-family:var(--mono);font-size:12px;color:var(--muted);cursor:pointer}
+.konv-mata{display:flex;gap:10px 8px;flex-wrap:wrap;margin-bottom:12px}
+.konv-chip button::after,.konv-mata button::after{content:"";position:absolute;inset:-5px -3px}
+.konv-mata button{position:relative;min-height:34px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;font-family:var(--mono);font-size:12px;color:var(--muted);cursor:pointer}
 .konv-mata button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .rk .valas{display:block;font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:2px}
 /* langganan: kartu bertumpuk ala Apple Wallet */
@@ -286,6 +299,12 @@ h2 small{font-size:13px;font-weight:400;color:var(--faint)}
   background:linear-gradient(155deg,color-mix(in srgb,var(--w) 88%,#fff) 0%,var(--w) 45%,color-mix(in srgb,var(--w) 70%,#000) 100%);
   box-shadow:0 -1px 0 rgba(255,255,255,.18) inset,0 -6px 16px rgba(0,0,0,.16);transition:margin-top .35s var(--ease),transform .2s var(--ease)}
 .wk:first-child{margin-top:0}
+.wk.terang{color:#1f1b16;background:linear-gradient(155deg,color-mix(in srgb,var(--w) 80%,#fff) 0%,var(--w) 50%,color-mix(in srgb,var(--w) 85%,#000) 100%)}
+.wk.terang .wk-harga span{background:rgba(31,27,22,.12)}
+.wk.terang .logo{border-color:rgba(31,27,22,.25)}
+.wk.terang .wk-detail{border-top-color:rgba(31,27,22,.2)}
+.wk.terang .logo i{color:#1f1b16}
+.lg .lagi{margin-top:16px}
 .wk:active{transform:scale(.99)}
 .wk.buka+.wk{margin-top:10px}
 .wk-atas{display:flex;align-items:center;gap:12px;min-width:0;min-height:48px}
@@ -296,15 +315,15 @@ h2 small{font-size:13px;font-weight:400;color:var(--faint)}
 .wk-nama span{display:block;font-size:12px;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wk-harga{text-align:right;flex:none}
 .wk-harga b{display:block;font-size:15px;font-weight:600}
-.wk-harga span{display:inline-block;margin-top:3px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.2)}
+.wk-harga span{display:inline-block;margin-top:3px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.2)}
 .wk.segera .wk-harga span{background:#ffd166;color:#4a3300}
 .wk.telat .wk-harga span{background:#ff6b5e;color:#fff}
 .wk-detail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px;padding-top:12px;border-top:1px solid rgba(255,255,255,.22);opacity:.25;transition:opacity .3s var(--ease)}
 .wk.buka .wk-detail,.wk:last-child .wk-detail{opacity:1}
 .wk-detail div{min-width:0}
-.wk-detail small{display:block;font-size:10px;text-transform:none;opacity:.75}
+.wk-detail small{display:block;font-size:12px;text-transform:none;opacity:.8}
 .wk-detail i{display:block;font-style:normal;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wk-catatan{margin-top:8px;font-size:11px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk-catatan{margin-top:8px;font-size:12px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wallet-sum{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:14px auto 0;max-width:560px}
 @media (prefers-reduced-motion:reduce){.wk{transition:none}}
 </style>
@@ -435,8 +454,19 @@ const IK = {
   payung:'<path d="M22 12a10 10 0 0 0-20 0Z"/><path d="M12 12v8a2 2 0 0 0 4 0M12 2v1"/>',
   masuk:'<path d="M17 7 7 17M17 17H7V7"/>',
   keluar:'<path d="M7 17 17 7M7 7h10v10"/>',
-  pindah:'<path d="m16 3 4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/>'
+  pindah:'<path d="m16 3 4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/>',
+  makan:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+  mobil:'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18.4 10 16 6.5A2 2 0 0 0 14.3 6H9.7a2 2 0 0 0-1.7.9L5.6 10l-2.1.6C2.7 10.8 2 11.6 2 12.5V16c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/>',
+  struk:'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8H8M16 12H8M13 16H8"/>',
+  hati:'<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/><path d="M3.2 12h3.3l2-3 3 6 2-3h7.3"/>',
+  main:'<circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z"/>',
+  baju:'<path d="M20.4 3.6 16 2a4 4 0 0 1-8 0L3.6 3.6a2 2 0 0 0-1.3 2.2l.6 3.5a1 1 0 0 0 1 .8H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.1a1 1 0 0 0 1-.8l.6-3.5a2 2 0 0 0-1.3-2.2Z"/>',
+  buku:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2ZM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7Z"/>'
 };
+/* ikon per kategori transaksi */
+const IKON_KAT = [[/Makanan|Minuman/i,"makan"],[/Transport/i,"mobil"],[/Rumah Tangga/i,"rumah"],[/Tagihan|Utilitas/i,"struk"],[/Kesehatan/i,"hati"],
+  [/Pendidikan/i,"buku"],[/Hiburan/i,"main"],[/Pakaian|Belanja/i,"baju"],[/Novi|Keluarga|Sosial/i,"bersama"],[/Gaji|Bonus|Usaha/i,"coins"]];
+const ikonKat = k => { for (const [re, n] of IKON_KAT) if (re.test(k || "")) return n; return null; };
 const ikon = n => `<svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IK[n] || ""}</svg>`;
 const EMOJI = [[/Bersama/i,"bersama"],[/Tunai/i,"tunai"],[/Tabungan Rumah/i,"rumah"],[/Merokok/i,"rokok"],[/Deposito/i,"bank"],[/Dana Darurat/i,"pelampung"],[/Pensiun/i,"payung"]];
 window.pkLogo = img => { if (img.naturalWidth && img.naturalWidth <= 16) img.remove(); };
@@ -452,6 +482,7 @@ function logo(nama, kecil){
 
 /* ---------- sumber data: Apps Script atau aplikasi Pundiku (PWA) ---------- */
 const PWA = !!window.PUNDIKU_PWA;
+let lgSemua = false;
 let D = null, hal = HAL.includes(baca("pk_hal")) ? baca("pk_hal") : "beranda", bulanPilih = null, filterJenis = "semua", kataCari = "", batasTampil = 40, cryptoSemua = false;
 const charts = {};
 
@@ -521,6 +552,7 @@ function terima(d){
   gambar(); notifikasi(); tutupSambut();
 }
 
+const LUAR_BATAS = /Novi|Keluarga|Kesehatan/i;   // sosial & proteksi (Allianz) di luar batas hidup
 function hitungBulan(ym){
   const r = { masuk:0, keluar:0, titipKeluar:0, titipMasuk:0, luarAnggaran:0, kat:{}, n:0, kurs:0 };
   D.trx.forEach(t => {
@@ -531,7 +563,7 @@ function hitungBulan(ym){
       if (isTitipan(t.kategori)) { r.titipKeluar += t.nominal; return; }
       r.keluar += t.nominal;
       const k = t.kategori || "Lain-lain"; r.kat[k] = (r.kat[k] || 0) + t.nominal;
-      if (/Novi|Keluarga|Kesehatan/i.test(t.kategori)) r.luarAnggaran += t.nominal; // sosial & proteksi (Allianz) di luar batas hidup
+      if (LUAR_BATAS.test(t.kategori)) r.luarAnggaran += t.nominal; // sosial & proteksi (Allianz) di luar batas hidup
     }
   });
   (D.untungKurs || []).forEach(u => { if (bulanDari(u.tgl) === ym) r.kurs += u.untung; });
@@ -652,17 +684,29 @@ function langgananHtml(){
     : h <= 7 ? ["segera", h === 1 ? "besok" : h + " hari lagi"] : ["aman", h + " hari lagi"];
   const warnaLg = x => { for (const [re, , w] of LOGO_LG) if (re.test(x.nama)) return w; return "#5e554a"; };
   const tahunan = x => /Tahun/i.test(x.siklus);
+  const MAKS = 4, tampil = lgSemua ? L : L.slice(0, MAKS);
   return `<section class="kaca lebar lg"><h2>Langganan <small><span class="num">${singkat(perBln)}</span> / bulan · ${L.length} aktif</small></h2>
-    <div class="wallet" id="wallet">${L.map((x, i) => { const [k, t] = st(x.h); return `<button type="button" class="wk ${k}" style="--w:${warnaLg(x)};z-index:${i + 1}" aria-expanded="false">
-      <div class="wk-atas">${logoLg(x)}<div class="wk-nama"><b>${esc(x.nama)}</b><span>${esc(x.siklus || "Bulanan")}${x.bayar ? " · " + esc(x.bayar) : ""}</span></div>
+    <div class="wallet" id="wallet">${tampil.map((x, i) => { const [k, t] = st(x.h), w = warnaLg(x); return `<button type="button" class="wk ${k}${warnaTerang(w) ? " terang" : ""}" style="--w:${w};z-index:${i + 1}" aria-expanded="false" aria-label="${esc(x.nama)}, ${rp(x.nominal)}, ${t}">
+      <div class="wk-atas">${logoLg(x)}<div class="wk-nama"><b title="${esc(x.nama)}">${esc(namaPendek(x.nama))}</b><span>${esc(x.siklus || "Bulanan")}${x.bayar ? " · " + esc(bayarPendek(x.bayar)) : ""}</span></div>
         <div class="wk-harga"><b class="num">${rp(x.nominal)}</b><span>${t}</span></div></div>
       <div class="wk-detail"><div><small>Jatuh tempo</small><i>${x.jatuhTempo ? tglPendek(x.jatuhTempo) : "–"}</i></div>
         <div><small>Terakhir bayar</small><i>${x.terakhir ? tglPendek(x.terakhir) : "–"}</i></div>
         <div><small>${tahunan(x) ? "Setara / bulan" : "Per tahun"}</small><i class="num">${tahunan(x) ? rp(Math.round(x.perBulan || 0)) : singkat((x.nominal || 0) * 12)}</i></div></div>
-      ${x.catatan ? `<div class="wk-catatan">${esc(x.catatan)}</div>` : ""}</button>`; }).join("")}</div>
+      ${(() => { const ct = [namaPendek(x.nama) !== x.nama ? x.nama : "", x.catatan || ""].filter(Boolean).join(" · "); return ct ? `<div class="wk-catatan">${esc(ct)}</div>` : ""; })()}</button>`; }).join("")}</div>
+    ${L.length > MAKS ? `<button type="button" class="lagi" id="lgLagi">${lgSemua ? "Tampilkan 4 terdekat saja" : `Lihat semua langganan (${L.length})`}</button>` : ""}
     <div class="wallet-sum"><span>Ketuk kartu untuk lihat detail</span><span>±${singkat(perBln * 12)} per tahun</span></div></section>`;
 }
+/* nama kartu dibuat ringkas tapi tetap bisa dibedakan: "Asuransi Allianz (potongan 2)" → "Allianz #2" */
+const namaPendek = n => String(n || "").replace(/^Asuransi\s+/i, "").replace(/\s*\(potongan\s*(\d+)\)/i, " #$1")
+  .replace(/\s*\((langganan|anthropic)\)/i, "").replace(/\s*\/\s*paket internet keluarga/i, " keluarga").trim();
+const bayarPendek = b => String(b || "").replace(/Kartu Kredit/i, "CC").replace(/^Bank\s+/i, "");
+/* warna kartu terang (kuning/oranye muda) → teks gelap supaya terbaca */
+const warnaTerang = h => { const m = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(h || ""); if (!m) return false;
+  const [r, g, b] = m.slice(1).map(x => { const c = parseInt(x, 16) / 255; return c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); });
+  return .2126 * r + .7152 * g + .0722 * b > .35; };
 function pasangWallet(){
+  const l = document.getElementById("lgLagi");
+  if (l) l.onclick = () => { lgSemua = !lgSemua; const y = scrollY; gambar(); scrollTo(0, y); };
   const w = document.getElementById("wallet"); if (!w) return;
   w.addEventListener("click", e => {
     const k = e.target.closest(".wk"); if (!k) return;
@@ -806,7 +850,7 @@ function rincian(g, x){
     const koin = m[1] || x.nama, sym = m[2] || "", plat = m[3] || "", ket = m[4] || "";
     const jml = tutup ? BINTANG : desimal(x.jumlah, x.jumlah >= 1000 ? 0 : 6);
     const stake = x.stake > 0 ? ` · di-stake${x.apy ? " " + desimal(x.apy*100, 2) + "%" : ""}` : (ket && !/liquid/i.test(ket) ? " · " + esc(ket) : "");
-    return { judul: `${esc(koin)} <small style="color:var(--faint);font-weight:400">${esc(sym)}</small>`, sub: `${jml} ${esc(sym)} · ${esc(plat)}${stake}`, kunci: x.nama };
+    return { judul: `${esc(koin)} <small style="color:var(--faint);font-weight:400">${esc(sym)}</small>`, sub: [`${jml}${sym ? " " + esc(sym) : ""}`, plat ? esc(plat) : ""].filter(Boolean).join(" · ") + stake, kunci: x.nama };
   }
   if (g.id === "saham") return { judul: esc(x.nama), sub: `${tutup ? "** lot" : x.lot > 0 && x.lot < 1 ? "fraksional" : desimal(x.lot,0) + " lot"} · harga ${tutup ? BINTANG : "Rp" + desimal(x.harga, 0)}`, kunci: x.nama };
   if (g.id === "emas") return { judul: esc(x.nama.replace(/^Emas digital\s*-\s*/i, "Emas · ")), sub: `${tutup ? "**" : desimal(x.gram, 4)} gram · buyback ${tutup ? BINTANG : "Rp" + desimal(x.harga, 0)}/g`, kunci: x.nama };
@@ -845,6 +889,10 @@ function halInvestasi(){
 }
 
 /* ---------- Grafik ---------- */
+function barAng(a){
+  const t = hitungBulan(bulanPilih).kat[a.kategori] || 0, p = a.batas ? t / a.batas : 0;
+  return `<div><div class="baris"><span>${esc(a.kategori)}</span><em class="num">${singkat(t)} / ${singkat(a.batas)}</em></div><div class="bar"><i class="${kelasBar(p)}" style="width:${Math.min(100,p*100)}%"></i></div></div>`;
+}
 function halGrafik(){
   const b = hitungBulan(bulanPilih);
   const kat = Object.entries(b.kat).sort((a,c) => c[1]-a[1]);
@@ -854,11 +902,10 @@ function halGrafik(){
   <section class="kaca"><h2>Pengeluaran per kategori <small>${labelBulan(bulanPilih)}</small></h2>
     ${kat.length ? `<div class="donat"><div class="grafik"><canvas id="cKat"></canvas></div><div class="legenda">${kat.slice(0,7).map(([n,v],i) =>
       `<div><i class="dot" style="background:${WARNA[i%WARNA.length]}"></i><span>${esc(n)}</span><b class="num">${singkat(v)}</b></div>`).join("")}</div></div>` : '<div class="kosong">Belum ada pengeluaran bulan ini.</div>'}</section>
-  <section class="kaca"><h2>Anggaran per kategori <small>batas ${singkat(D.batasTotal)} / bulan</small></h2><div class="ang">${ang.map(a => {
-      const t = b.kat[a.kategori] || 0, p = a.batas ? t / a.batas : 0;
-      return `<div><div class="baris"><span>${esc(a.kategori)}</span><em class="num">${singkat(t)} / ${singkat(a.batas)}</em></div><div class="bar"><i class="${kelasBar(p)}" style="width:${Math.min(100,p*100)}%"></i></div></div>`; }).join("")}</div></section>
+  <section class="kaca"><h2>Anggaran hidup <small>batas ${singkat(D.batasTotal)} / bulan</small></h2><div class="ang">${ang.filter(a => !LUAR_BATAS.test(a.kategori)).map(barAng).join("")}</div>
+    ${ang.some(a => LUAR_BATAS.test(a.kategori)) ? `<div class="ang-sub">Di luar batas hidup <span>proteksi & sosial</span></div><div class="ang">${ang.filter(a => LUAR_BATAS.test(a.kategori)).map(barAng).join("")}</div>` : ""}</section>
   <section class="kaca"><h2>Komposisi kekayaan</h2>${(D.komposisi||[]).length ? `<div class="donat"><div class="grafik"><canvas id="cAset"></canvas></div><div class="legenda">${D.komposisi.map((a,i) =>
-      `<div><i class="dot" style="background:${WARNA[(i+2)%WARNA.length]}"></i><span>${esc(a.nama)}</span><b class="num">${singkat(a.nilai)}</b></div>`).join("")}</div></div>` : '<div class="kosong">Belum ada data aset.</div>'}</section>`;
+      `<div><i class="dot" style="background:${WARNA[(i+2)%WARNA.length]}"></i><span title="${esc(a.nama)}">${esc(a.nama.replace(/\s*\(.*\)/, ""))}</span><b class="num">${singkat(a.nilai)}</b></div>`).join("")}</div></div>` : '<div class="kosong">Belum ada data aset.</div>'}</section>`;
   buatGrafik(kat);
 }
 
@@ -866,7 +913,7 @@ function halGrafik(){
 function transaksi(){
   app.innerHTML = `${pilihBulan()}
   <section class="kaca"><h2>Transaksi <small>${labelBulan(bulanPilih)}</small></h2>
-    <input class="cari" id="cari" type="search" placeholder="Cari keterangan, kategori, rekening…" value="${esc(kataCari)}">
+    <input class="cari" id="cari" type="search" aria-label="Cari transaksi" placeholder="Cari keterangan, kategori, rekening…" value="${esc(kataCari)}">
     <div class="filter">${[["semua","Semua"],["Pengeluaran","Keluar"],["Pemasukan","Masuk"],["Transfer Internal","Transfer"],["titipan","Titipan"]].map(([v,l]) =>
       `<button class="chip ${filterJenis === v ? "on" : ""}" data-f="${v}" type="button">${l}</button>`).join("")}</div>
     <div id="daftar"></div></section>`;
@@ -893,7 +940,7 @@ function daftar(){
     }
     const masuk = t.jenis === "Pemasukan", pindahan = t.jenis === "Transfer Internal";
     const kls = pindahan ? "pindah" : masuk ? "masuk" : "keluar";
-    const ico = pindahan ? [ikon("pindah"),""] : isTitipan(t.kategori) ? [ikon("paket"),""] : masuk ? [ikon("masuk"),""] : [ikon("keluar"),""];
+    const ico = pindahan ? [ikon("pindah"),""] : isTitipan(t.kategori) ? [ikon("paket"),""] : [ikon(ikonKat(t.kategori) || (masuk ? "masuk" : "keluar")),""];
     const sub = pindahan ? `${esc(t.rek)} → ${esc(t.tujuan)}` : `${esc(t.kategori || t.jenis)} · ${esc(t.rek)}`;
     html += `<div class="tx"><div class="ico ${kls}" style="background:${ico[1]}">${ico[0]}</div><div class="isi"><b>${esc(t.ket || t.kategori || t.jenis)}</b><span>${sub}</span></div>
       <div class="nom num ${kls}">${pindahan || tutup ? "" : masuk ? "+" : "−"}${rp(t.nominal).replace("−","")}</div></div>`;
@@ -1008,7 +1055,7 @@ geserPil();
 /* geser layar ke kiri/kanan untuk pindah halaman */
 let sentuh = null;
 document.addEventListener("touchstart", e => {
-  if (e.touches.length !== 1 || e.target.closest(".bulan,.tabbar,.tirai,canvas,input,.jalan")) { sentuh = null; return; }
+  if (e.touches.length !== 1 || e.target.closest(".bulan,.filter,.tabbar,.tirai,canvas,input,.jalan")) { sentuh = null; return; }
   sentuh = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
 }, { passive: true });
 document.addEventListener("touchend", e => {
@@ -1023,9 +1070,12 @@ document.addEventListener("touchend", e => {
 
 /* ---------- grafik ---------- */
 function buatGrafik(kat){
-  if (!window.Chart) return;
+  if (!window.Chart) {
+    if (window.pkChartGagal) document.querySelectorAll(".grafik").forEach(g => { if (!g.querySelector(".kosong")) g.insertAdjacentHTML("beforeend", '<div class="kosong grafik-gagal">Grafik butuh koneksi internet. Coba muat ulang.</div>'); });
+    return;
+  }
   Chart.defaults.font.family = '"IBM Plex Mono", ui-monospace, monospace'; Chart.defaults.font.size = 11;
-  Chart.defaults.color = "#7b7266";
+  Chart.defaults.color = "#6b6357";
   const tip = { backgroundColor:"rgba(31,27,22,.92)", padding:10, cornerRadius:8, callbacks:{ label: c => " " + (c.dataset.label ? c.dataset.label + ": " : "") + rp(c.parsed.y ?? c.parsed) } };
   const bulan = D.bulanAda.slice(-6), data = bulan.map(hitungBulan);
   const c1 = $("#cTren");
